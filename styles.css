@@ -1,0 +1,5 @@
+.system-canvas-diagram { display: block; max-width: 100%; height: auto; margin: 0 auto; border-radius: 8px; }
+.system-canvas-message { color: var(--text-muted); }
+.system-canvas-problems { font-size: var(--font-ui-small); }
+.system-canvas-error { color: var(--text-error); }
+.system-canvas-warning { color: var(--text-warning); }
