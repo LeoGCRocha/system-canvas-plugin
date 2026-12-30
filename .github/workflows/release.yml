@@ -1,6 +1,6 @@
 name: Release
 
-# Started by hand, on main, after a change that bumps the version in manifest.json.
+# Started by hand, on main, after a change that bumps the version in manifest.json and rewrites release-notes.md.
 on:
   workflow_dispatch:
 
@@ -39,5 +39,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           version=$(node -p "require('./manifest.json').version")
-          gh release create "$version" --title "$version" --target "$GITHUB_SHA" --generate-notes \
+          gh release create "$version" --title "$version" --target "$GITHUB_SHA" --notes-file release-notes.md --generate-notes \
             main.js manifest.json styles.css
