@@ -2,7 +2,7 @@
 
 ![System Canvas for Obsidian](docs/banner.svg)
 
-**[System Canvas](https://canvas.leogcrocha.site)** · **[Blog](https://blog.leogcrocha.site)**
+**[System Canvas](https://canvas.leogcrocha.site)** · **[How to use](https://canvas.leogcrocha.site/#/docs/obsidian)** · **[Blog](https://blog.leogcrocha.site)**
 
 Write your architecture as text in an `sdflow` code block and get the live [System Canvas](https://canvas.leogcrocha.site)
 diagram in your note: it simulates the traffic and shows where the system breaks. This plugin is built on that product.
