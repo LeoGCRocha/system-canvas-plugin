@@ -1,5 +1,5 @@
-import { App, Plugin, PluginSettingTab, Setting, requestUrl } from 'obsidian';
-import { createRenderer, show } from './render';
+import { App, MarkdownRenderChild, Plugin, PluginSettingTab, Setting } from 'obsidian';
+import { frameUrl, showDiagram } from './frame';
 
 type Settings = { server: string };
 
@@ -11,15 +11,16 @@ export default class SystemCanvasPlugin extends Plugin {
   async onload() {
     this.settings = { ...DEFAULTS, ...(await this.loadData()) };
 
-    // requestUrl, unlike fetch, is not stopped by CORS.
-    const render = createRenderer(async (url, body) => {
-      const r = await requestUrl({ url, method: 'POST', contentType: 'application/json', body, throw: false });
-      return { status: r.status, text: r.text };
-    });
-
-    this.registerMarkdownCodeBlockProcessor('sdflow', async (source, el) => {
-      el.textContent = 'Drawing…';
-      show(el, await render(this.settings.server, source));
+    this.registerMarkdownCodeBlockProcessor('sdflow', async (source, el, ctx) => {
+      const { server } = this.settings;
+      // The child unloads with the block, so a closed note leaves no listener behind.
+      const child = new MarkdownRenderChild(el);
+      ctx.addChild(child);
+      try {
+        child.register(showDiagram(el, await frameUrl(server, source), server));
+      } catch {
+        el.textContent = `The server address "${server}" is not a web address. Fix it in the plugin settings.`;
+      }
     });
 
     this.addSettingTab(new SystemCanvasSettings(this.app, this));
@@ -35,7 +36,7 @@ class SystemCanvasSettings extends PluginSettingTab {
     this.containerEl.empty();
     new Setting(this.containerEl)
       .setName('Server address')
-      .setDesc('The source of each sdflow block is sent here to be drawn.')
+      .setDesc('Each sdflow block shows this site, which draws it.')
       .addText(text => text
         .setPlaceholder(DEFAULTS.server)
         .setValue(this.plugin.settings.server)

@@ -1,7 +1,7 @@
 {
   "id": "system-canvas",
   "name": "System Canvas",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "minAppVersion": "1.4.0",
   "description": "Draws system design diagrams written in sdflow code blocks.",
   "author": "Leonardo Rocha",

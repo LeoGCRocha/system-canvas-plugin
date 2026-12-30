@@ -14,13 +14,15 @@ api -> db "save order"
 
 The [language reference](https://canvas.leogcrocha.site) is the website's.
 
+The diagram is the website's own canvas, read-only: drag to move, Ctrl/Cmd + wheel to zoom, and **Open in System
+Canvas** to edit it there.
+
 ## Network use
 
-The plugin sends the source of each `sdflow` block to a server, which compiles it and answers with the drawing: by
-default `https://canvas.leogcrocha.site` (`POST /api/render`), changeable in the plugin settings. It sends nothing else,
-and has no telemetry. Diagrams need a connection to be drawn.
-
-The layout is simpler than the website's, and there are no icons or simulation figures.
+Each `sdflow` block is a frame of a site, by default `https://canvas.leogcrocha.site` (changeable in the plugin settings).
+The block's source travels after the `#` of the frame's address, which is not sent to the web server; the page then sends
+it to the site's API to compile and simulate it. The plugin sends nothing else, and the framed page has no accounts or
+telemetry. Diagrams need a connection to be drawn, and do not appear in a PDF export.
 
 ## Install by hand
 
