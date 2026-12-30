@@ -1,21 +1,34 @@
 # System Canvas for Obsidian
 
-Draws [System Canvas](https://canvas.leogcrocha.site) diagrams written in `sdflow` code blocks.
+![System Canvas for Obsidian](docs/banner.svg)
+
+**[System Canvas](https://canvas.leogcrocha.site)** · **[Blog](https://blog.leogcrocha.site)**
+
+Write your architecture as text in an `sdflow` code block and get the live [System Canvas](https://canvas.leogcrocha.site)
+diagram in your note: it simulates the traffic and shows where the system breaks. This plugin is built on that product.
+
+![Animated diagram: traffic flows from Web through a gateway to the Orders API, which is over capacity](docs/canvas.gif)
+
+This is the block behind it:
 
 ````markdown
 ```sdflow
-web: client "Web" { rps: 1000 }
-api: service "Orders API"
+web: client "Web" { rps: 4000 }
+gw: load_balancer "Gateway"
+api: service "Orders API" { replicas: 3 }
+cache: cache "Cache"
 db: database "Orders DB"
-web -> api
+web -> gw
+gw -> api
+api -> cache "read order"
 api -> db "save order"
 ```
 ````
 
-The [language reference](https://canvas.leogcrocha.site) is the website's.
+Drag to move, Ctrl/Cmd + wheel to zoom, and **Open in System Canvas** to edit it there, where the language reference
+also lives.
 
-The diagram is the website's own canvas, read-only: drag to move, Ctrl/Cmd + wheel to zoom, and **Open in System
-Canvas** to edit it there.
+For more on software engineering and system design, read the [blog](https://blog.leogcrocha.site).
 
 ## Network use
 
