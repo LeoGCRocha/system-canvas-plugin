@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { inflateRawSync } from 'node:zlib';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { frameHeight, frameUrl, showDiagram, WAIT_MS } from './frame';
 
 describe('the frame address', () => {
@@ -22,6 +22,17 @@ describe('the frame height', () => {
 });
 
 describe('a shown diagram', () => {
+  // Obsidian adds these to every element; jsdom does not have them.
+  beforeAll(() => Object.assign(HTMLElement.prototype, {
+    empty(this: HTMLElement) { this.textContent = ''; },
+    createEl(this: HTMLElement, tag: string, o: { cls?: string; text?: string } = {}) {
+      const child = this.appendChild(this.ownerDocument.createElement(tag));
+      child.className = o.cls ?? '';
+      child.textContent = o.text ?? '';
+      return child;
+    },
+    createDiv(this: HTMLElement, o: { cls?: string; text?: string }) { return this.createEl('div', o); },
+  }));
   beforeEach(() => { vi.useFakeTimers(); document.body.innerHTML = '<div></div>'; });
   afterEach(() => vi.useRealTimers());
   const open = () => {
@@ -48,7 +59,7 @@ describe('a shown diagram', () => {
     expect(frame.style.height).toBe('');
     vi.advanceTimersByTime(WAIT_MS);
     expect(el.textContent).toContain('No answer from https://x.test');
-    expect(frame.style.display).toBe('none');
+    expect(frame.classList).toContain('system-canvas-hidden');
   });
 
   it('takes the message back when the answer comes late, and stops listening when told', () => {
@@ -56,7 +67,7 @@ describe('a shown diagram', () => {
     vi.advanceTimersByTime(WAIT_MS);
     say(frame.contentWindow, 'https://x.test', size);
     expect(el.textContent).toBe('');
-    expect(frame.style.display).toBe('');
+    expect(frame.classList).not.toContain('system-canvas-hidden');
     stop();
     frame.style.height = '';
     say(frame.contentWindow, 'https://x.test', size);

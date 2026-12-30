@@ -1,15 +1,15 @@
-import { App, MarkdownRenderChild, Plugin, PluginSettingTab, Setting } from 'obsidian';
+import { App, MarkdownRenderChild, Plugin, PluginSettingTab, Setting, type SettingDefinitionItem } from 'obsidian';
 import { frameUrl, showDiagram } from './frame';
 
 type Settings = { server: string };
 
-const DEFAULTS: Settings = { server: 'https://canvas.leogcrocha.site' };
+export const DEFAULTS: Settings = { server: 'https://canvas.leogcrocha.site' };
 
 export default class SystemCanvasPlugin extends Plugin {
   settings: Settings = { ...DEFAULTS };
 
   async onload() {
-    this.settings = { ...DEFAULTS, ...(await this.loadData()) };
+    this.settings = { ...DEFAULTS, ...((await this.loadData()) as Partial<Settings> | null) };
 
     this.registerMarkdownCodeBlockProcessor('sdflow', async (source, el, ctx) => {
       const { server } = this.settings;
@@ -27,22 +27,32 @@ export default class SystemCanvasPlugin extends Plugin {
   }
 }
 
-class SystemCanvasSettings extends PluginSettingTab {
+const SERVER = { name: 'Server address', desc: 'Each sdflow block shows this site, which draws it.' };
+
+export class SystemCanvasSettings extends PluginSettingTab {
   constructor(app: App, private plugin: SystemCanvasPlugin) {
     super(app, plugin);
   }
 
+  /** Obsidian 1.13 and later draws the tab from this, and finds it in the settings search. */
+  getSettingDefinitions(): SettingDefinitionItem[] {
+    return [{ ...SERVER, control: { type: 'text', key: 'server', placeholder: DEFAULTS.server } }];
+  }
+
+  async setControlValue(_key: string, value: unknown) {
+    this.plugin.settings.server = String(value).trim() || DEFAULTS.server;
+    await this.plugin.saveData(this.plugin.settings);
+  }
+
+  /** Obsidian before 1.13 draws the tab from this. */
   display() {
     this.containerEl.empty();
     new Setting(this.containerEl)
-      .setName('Server address')
-      .setDesc('Each sdflow block shows this site, which draws it.')
+      .setName(SERVER.name)
+      .setDesc(SERVER.desc)
       .addText(text => text
         .setPlaceholder(DEFAULTS.server)
         .setValue(this.plugin.settings.server)
-        .onChange(async value => {
-          this.plugin.settings.server = value.trim() || DEFAULTS.server;
-          await this.plugin.saveData(this.plugin.settings);
-        }));
+        .onChange(value => this.setControlValue('server', value)));
   }
 }
