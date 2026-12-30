@@ -25,28 +25,29 @@ export function frameHeight({ width, height }: Size, frameWidth: number) {
 
 /** Puts the frame in `el`. Returns what stops listening to it. */
 export function showDiagram(el: HTMLElement, url: string, server: string) {
-  const doc = el.ownerDocument, win = doc.defaultView!;
-  el.textContent = '';
-  const frame = el.appendChild(doc.createElement('iframe'));
-  frame.className = 'system-canvas-frame';
+  const win = el.ownerDocument.defaultView!;
+  el.empty();
+  const frame = el.createEl('iframe', { cls: 'system-canvas-frame' });
   frame.title = 'System diagram';
   frame.src = url;
 
   let message: HTMLElement | undefined;
   const timer = win.setTimeout(() => {
-    frame.style.display = 'none'; // an empty box above the message says nothing
-    message = el.appendChild(doc.createElement('div'));
-    message.className = 'system-canvas-message';
-    message.textContent = `No answer from ${server}. Check your connection and the server address in the plugin settings.`;
+    frame.classList.add('system-canvas-hidden'); // an empty box above the message says nothing
+    message = el.createDiv({
+      cls: 'system-canvas-message',
+      text: `No answer from ${server}. Check your connection and the server address in the plugin settings.`,
+    });
   }, WAIT_MS);
 
   const origin = new URL(url).origin;
   const onMessage = (e: MessageEvent) => {
-    if (e.source !== frame.contentWindow || e.origin !== origin || e.data?.type !== 'system-canvas:size') return;
+    const data = e.data as ({ type?: string } & Size) | null;
+    if (e.source !== frame.contentWindow || e.origin !== origin || data?.type !== 'system-canvas:size') return;
     win.clearTimeout(timer);
     message?.remove();
-    frame.style.display = '';
-    if (e.data.width > 0) frame.style.height = `${frameHeight(e.data, frame.clientWidth)}px`;
+    frame.classList.remove('system-canvas-hidden');
+    if (data.width > 0) frame.style.height = `${frameHeight(data, frame.clientWidth)}px`;
   };
   win.addEventListener('message', onMessage);
   return () => { win.clearTimeout(timer); win.removeEventListener('message', onMessage); };
