@@ -52,6 +52,12 @@ describe('estimates', () => {
   });
 });
 
+it('keeps a long explanation inside its card', () => {
+  const long = 'x'.repeat(200);
+  const how = texts(shown(estimates, `peak "1 rps"\nwrite "1/s" "${long}"`)).at(-1);
+  expect(how).toMatch(/^x{20,60}…$/);
+});
+
 describe('a sequence', () => {
   it('numbers the messages in order, a call to itself included', () => {
     const el = shown(sequence, 'a: service "API"\nb: postgres "DB"\na -> a "wakes"\na -> b "reads" [read]\nb ~> a "event"');

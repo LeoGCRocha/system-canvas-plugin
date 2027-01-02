@@ -1,5 +1,5 @@
 /** `sdflow-estimates`: from the peak traffic to what has to be stored, each number with its arithmetic. */
-import { arrow, COLOR, figure, FigureError, linesOf, partOf, text, tile, widthOf } from './figure';
+import { arrow, COLOR, figure, FigureError, fit, linesOf, partOf, text, tile, widthOf } from './figure';
 
 type Number_ = { value: string; how: string };
 type Total = Number_ & { kind: string };
@@ -71,12 +71,11 @@ export function drawEstimates(source: string) {
     }
     const gap = steps.length > 3 ? 28 : 64;
     const w = Math.min(260, (INNER - (steps.length - 1) * gap) / steps.length);
-    const long = Math.max(...steps.map(s => widthOf(s.how, 11.5, true)));
-    const size = Math.max(9, Math.min(11.5, 11.5 * (w - 24) / long));
+    const size = Math.min(...steps.map(s => fit(s.how, 11.5, w - 24, true).size)); // one size for the row
     steps.forEach((s, i) => {
       const x = LEFT + i * (w + gap);
       out.push(`<rect x="${x}" y="${y}" width="${w}" height="62" rx="10" fill="${COLOR.surface}" stroke="${COLOR.border}"/>`,
-        text(x + 14, y + 27, s.value, { size: 18, weight: 700 }), text(x + 14, y + 48, s.how, { size, color: COLOR.muted, mono: true }));
+        text(x + 14, y + 27, fit(s.value, 18, w - 24).s, { size: fit(s.value, 18, w - 24).size, weight: 700 }), text(x + 14, y + 48, fit(s.how, size, w - 24, true).s, { size, color: COLOR.muted, mono: true }));
       if (i > 0) out.push(arrow(`M${x - gap + 4} ${y + 31}H${x - 4}`, flow));
     });
     y += 62;
@@ -87,14 +86,15 @@ export function drawEstimates(source: string) {
     out.push(`<line x1="${LEFT}" y1="${y}" x2="${LEFT + INNER}" y2="${y}" stroke="${COLOR.border}"/>`);
     e.totals.forEach((t, i) => {
       const x = LEFT + (i % 2) * INNER / 2, top = y + 17 + Math.floor(i / 2) * 62;
-      const size = Math.max(9, Math.min(12, 12 * (INNER / 2 - 76) / widthOf(t.how, 12)));
-      out.push(tile(t.kind, x + 24, top, 48), text(x + 62, top + 22, t.value, { size: 20, weight: 700 }), text(x + 62, top + 42, t.how, { size, color: COLOR.muted }));
+      const how = fit(t.how, 12, INNER / 2 - 76);
+      out.push(tile(t.kind, x + 24, top, 48), text(x + 62, top + 22, t.value, { size: 20, weight: 700 }), text(x + 62, top + 42, how.s, { size: how.size, color: COLOR.muted }));
     });
     y += 17 + Math.ceil(e.totals.length / 2) * 62 - 14;
   }
   if (e.note && noteBelow) {
     y += 26;
-    out.push(text(LEFT, y, e.note, { size: Math.min(12, 12 * INNER / widthOf(e.note, 12)), color: COLOR.muted }));
+    const note = fit(e.note, 12, INNER);
+    out.push(text(LEFT, y, note.s, { size: note.size, color: COLOR.muted }));
   }
   const said = [...e.read, ...e.write, ...e.totals].map(s => `${s.value} (${s.how})`).join('; ');
   return figure(WIDTH, y + 24, `Estimates. Peak ${e.peak}. ${said}`, out.join(''));

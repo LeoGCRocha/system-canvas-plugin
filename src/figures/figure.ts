@@ -56,6 +56,13 @@ const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').rep
 /** Estimated, as there is no page to measure on. Generous, because the fonts of each computer differ. */
 export const widthOf = (s: string, size: number, mono = false) => [...s].length * size * (mono ? 0.62 : 0.58);
 
+/** Text that has to stay within `room`: smaller first, then cut. */
+export function fit(s: string, size: number, room: number, mono = false) {
+  const own = Math.max(9, Math.min(size, size * room / Math.max(1, widthOf(s, size, mono))));
+  const most = Math.floor(room / widthOf('x', own, mono));
+  return { s: [...s].length > most ? `${[...s].slice(0, most - 1).join('')}…` : s, size: own };
+}
+
 type TextStyle = { size?: number; color?: string; weight?: number; anchor?: 'start' | 'middle' | 'end'; mono?: boolean };
 export function text(x: number, y: number, s: string, { size = 13, color = COLOR.ink, weight = 400, anchor = 'start', mono = false }: TextStyle = {}) {
   return `<text x="${x}" y="${y}" fill="${color}" font-size="${size}" font-weight="${weight}" text-anchor="${anchor}"${mono ? ` font-family="${MONO}"` : ''}>${escape(s)}</text>`;
