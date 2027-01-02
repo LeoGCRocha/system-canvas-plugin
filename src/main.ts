@@ -1,4 +1,5 @@
 import { App, MarkdownRenderChild, Plugin, PluginSettingTab, Setting, type SettingDefinitionItem } from 'obsidian';
+import { FIGURES, showFigure } from './figures';
 import { frameUrl, showDiagram } from './frame';
 
 type Settings = { server: string };
@@ -22,6 +23,10 @@ export default class SystemCanvasPlugin extends Plugin {
         el.textContent = `The server address "${server}" is not a web address. Fix it in the plugin settings.`;
       }
     });
+
+    for (const [language, draw] of Object.entries(FIGURES)) {
+      this.registerMarkdownCodeBlockProcessor(language, (source, el) => showFigure(el, draw, source));
+    }
 
     this.addSettingTab(new SystemCanvasSettings(this.app, this));
   }
