@@ -1,4 +1,7 @@
-The plugin works as in 0.2.1.
+Three new code blocks draw the figures of a design doc, in the look of System Canvas:
 
-- The README shows the diagrams in action, with links to System Canvas and the blog.
-- The release files are now built by GitHub Actions and come with artifact attestations, so you can verify they were built from this repository.
+- `sdflow-estimates`: back-of-the-envelope numbers, from the peak traffic to what has to be stored.
+- `sdflow-data`: what is stored where, and which field points to what.
+- `sdflow-sequence`: who calls whom, in order.
+
+The plugin draws them itself, so they work without a connection and appear in a PDF export. A block with a mistake says which line to fix.
